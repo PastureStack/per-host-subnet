@@ -36,11 +36,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ARCH" = X64
-          sdk="$RUNNER_TEMP/go1.27.4.linux-amd64.tar.gz"
+          sdk="$RUNNER_TEMP/go1.27.5.linux-amd64.tar.gz"
           curl --fail --silent --show-error --location --retry 2 \
-            https://go.dev/dl/go1.27.4.linux-amd64.tar.gz --output "$sdk"
+            https://go.dev/dl/go1.27.5.linux-amd64.tar.gz --output "$sdk"
           printf '%s  %s\n' \
-            7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 \
+            174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91 \
             "$sdk" | sha256sum --check --strict -
           mkdir -p "$RUNNER_TEMP/per-host-subnet-go"
           tar -xzf "$sdk" -C "$RUNNER_TEMP/per-host-subnet-go"
@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(go env GOVERSION)" = 'go1.27.4'
+          test "$(go env GOVERSION)" = 'go1.27.5'
           test -z "$(git status --porcelain)"
           bash scripts/validate
           ARCH=amd64 bash scripts/test
@@ -64,7 +64,7 @@ jobs:
             usr/bin/per-host-subnet | cmp - "$raw"
           mkdir -p evidence
           go version -m "$raw" | tee evidence/product-go-version.txt
-          grep -F "${raw}: go1.27.4" evidence/product-go-version.txt >/dev/null
+          grep -F "${raw}: go1.27.5" evidence/product-go-version.txt >/dev/null
           go version -m bin/windows/amd64/per-host-subnet.exe \
             | tee evidence/windows-product-go-version.txt
           for platform in linux windows; do
@@ -72,7 +72,7 @@ jobs:
             if [ "$platform" = windows ]; then
               report=evidence/windows-product-go-version.txt
             fi
-            grep -F ': go1.27.4' "$report" >/dev/null
+            grep -F ': go1.27.5' "$report" >/dev/null
             grep -Fx $'\tbuild\tCGO_ENABLED=0' "$report" >/dev/null
             grep -Fx $'\tbuild\tGOOS='"$platform" "$report" >/dev/null
             grep -Fx $'\tbuild\tGOARCH=amd64' "$report" >/dev/null
